@@ -77,7 +77,7 @@ jobs:
           echo "SHORT_SHA=${SHORT_SHA}" >> $GITHUB_ENV
 
           echo "DEFCONFIG=droidspaces_defconfig" >> $GITHUB_ENV
-          echo "ZIP_PREFIX=Vector-veux-Droidspaces-ABI-test" >> $GITHUB_ENV
+          echo "ZIP_PREFIX=Vector-veux-Droidspaces-Optional-test" >> $GITHUB_ENV
 
       - name: Install Build Dependencies
         if: steps.check_variant.outputs.should_run == 'true'
@@ -167,7 +167,7 @@ jobs:
             fi
           done
 
-          for option in SECCOMP BRIDGE VETH OVERLAY_FS MEMCG; do
+          for option in SECCOMP BRIDGE VETH MACVLAN IP6_NF_NAT IP6_NF_TARGET_MASQUERADE OVERLAY_FS MEMCG; do
             if ! grep -qx "CONFIG_${option}=y" out/.config; then
               echo "::error::Expected supporting option CONFIG_${option} is not enabled after olddefconfig"
               exit 1
