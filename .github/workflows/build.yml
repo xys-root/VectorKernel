@@ -77,7 +77,7 @@ jobs:
           echo "SHORT_SHA=${SHORT_SHA}" >> $GITHUB_ENV
 
           echo "DEFCONFIG=droidspaces_defconfig" >> $GITHUB_ENV
-          echo "ZIP_PREFIX=Vector-veux-Droidspaces-ABI-test" >> $GITHUB_ENV
+          echo "ZIP_PREFIX=Vector-veux-Droidspaces-Optional-Net-test" >> $GITHUB_ENV
 
       - name: Install Build Dependencies
         if: steps.check_variant.outputs.should_run == 'true'
