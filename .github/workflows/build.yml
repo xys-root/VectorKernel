@@ -155,6 +155,9 @@ jobs:
           make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
             CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
             olddefconfig
+            echo "===== Droidspaces kernel configuration ====="
+            grep -E '^(CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|USER_NS|UTS_NS|NET_NS|DEVTMPFS|SECCOMP|SECCOMP_FILTER|BRIDGE|VETH|OVERLAY_FS|MEMCG|MODVERSIONS|ANDROID_KABI_RESERVE|GKI_HACKS_TO_FIX|ANDROID_VENDOR_HOOKS)=|# CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|USER_NS|UTS_NS|NET_NS|DEVTMPFS|SECCOMP|SECCOMP_FILTER|BRIDGE|VETH|OVERLAY_FS|MEMCG|MODVERSIONS|ANDROID_KABI_RESERVE|GKI_HACKS_TO_FIX|ANDROID_VENDOR_HOOKS) is not set)' out/.config || true
+            echo "===== End configuration ====="
 
       - name: Compile Kernel & DTB
         if: steps.check_variant.outputs.should_run == 'true'
