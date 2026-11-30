@@ -76,8 +76,8 @@ jobs:
           echo "BUILD_TIME=${BUILD_TIME}" >> $GITHUB_ENV
           echo "SHORT_SHA=${SHORT_SHA}" >> $GITHUB_ENV
 
-          echo "DEFCONFIG=veux_defconfig" >> $GITHUB_ENV
-          echo "ZIP_PREFIX=Vector-veux" >> $GITHUB_ENV
+          echo "DEFCONFIG=droidspaces_defconfig" >> $GITHUB_ENV
+          echo "ZIP_PREFIX=Vector-veux-Droidspaces-ABI-test" >> $GITHUB_ENV
 
       - name: Install Build Dependencies
         if: steps.check_variant.outputs.should_run == 'true'
@@ -158,6 +158,21 @@ jobs:
             echo "===== Droidspaces kernel configuration ====="
             grep -E '^(CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|USER_NS|UTS_NS|NET_NS|DEVTMPFS|SECCOMP|SECCOMP_FILTER|BRIDGE|VETH|OVERLAY_FS|MEMCG|MODVERSIONS|ANDROID_KABI_RESERVE|GKI_HACKS_TO_FIX|ANDROID_VENDOR_HOOKS)=|# CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|USER_NS|UTS_NS|NET_NS|DEVTMPFS|SECCOMP|SECCOMP_FILTER|BRIDGE|VETH|OVERLAY_FS|MEMCG|MODVERSIONS|ANDROID_KABI_RESERVE|GKI_HACKS_TO_FIX|ANDROID_VENDOR_HOOKS) is not set)' out/.config || true
             echo "===== End configuration ====="
+
+          # Stop if Kconfig silently drops any required Droidspaces/ABI option.
+          for option in SYSVIPC POSIX_MQUEUE IPC_NS PID_NS USER_NS UTS_NS NET_NS DEVTMPFS ANDROID_KABI_RESERVE ANDROID_VENDOR_OEM_DATA; do
+            if ! grep -qx "CONFIG_${option}=y" out/.config; then
+              echo "::error::Required test option CONFIG_${option} is not enabled after olddefconfig"
+              exit 1
+            fi
+          done
+
+          for option in SECCOMP BRIDGE VETH OVERLAY_FS MEMCG; do
+            if ! grep -qx "CONFIG_${option}=y" out/.config; then
+              echo "::error::Expected supporting option CONFIG_${option} is not enabled after olddefconfig"
+              exit 1
+            fi
+          done
 
       - name: Compile Kernel & DTB
         if: steps.check_variant.outputs.should_run == 'true'
@@ -273,6 +288,7 @@ jobs:
           retention-days: 7
 
   build-vector-link:
+    if: github.event_name != 'workflow_dispatch' || inputs.variant != 'kernel'
     name: Build Vector Link (${{ matrix.variant }})
     runs-on: ubuntu-latest
     strategy:
